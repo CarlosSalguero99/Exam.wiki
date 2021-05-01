@@ -6,7 +6,7 @@
 * _``Víctor Darío Alor López (A01731643)_
 
 ### **Enlace:**
-<sddasda
+
 
 ## Descripción:
 Escribir 20 diferentes datos en las 10 primeras localidades de memoria de una 24LC256. Los datos serán ingresado por el usuario a través de la terminal. Los datos los vamos a etiquetar del 1 al 20 y se realizarán las siguientes operaciones.
@@ -30,4 +30,4 @@ Pin 5    ->      SCL      ->     SCL
 Pin 6    ->      Vee      ->     Vee   
 
 ### Código:
-`dsd`
+`d`
