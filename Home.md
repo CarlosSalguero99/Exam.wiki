@@ -6,7 +6,7 @@
 * _``Víctor Darío Alor López (A01731643)_
 
 ### **Enlace:**
-
+https://youtu.be/VxWSS5wO7iI
 
 ## Descripción:
 Escribir 20 diferentes datos en las 10 primeras localidades de memoria de una 24LC256. Los datos serán ingresado por el usuario a través de la terminal. Los datos los vamos a etiquetar del 1 al 20 y se realizarán las siguientes operaciones.
@@ -30,7 +30,8 @@ Pin 5    ->      SCL      ->     SCL
 Pin 6    ->      Vee      ->     Vee   
 
 ### Código:
-`import smbus
+`
+import smbus
 import time
 import board
 import digitalio
@@ -249,4 +250,5 @@ print("Resultado final")
 print(par)     
 draw.text((0, 0), str("Resultado final"+str(par)), font=font, fill=255)
 oled.image(image)
-oled.show()`
+oled.show()
+`
