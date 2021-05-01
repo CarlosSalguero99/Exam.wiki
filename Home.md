@@ -30,22 +30,22 @@ Pin 5    ->      SCL      ->     SCL
 Pin 6    ->      Vee      ->     Vee   
 
 ### Código:
-`import smbus
-import time
-import board
-import digitalio
-from PIL import Image, ImageDraw, ImageFont
-import adafruit_ssd1306
+```import smbus
+ import time
+ import board
+ import digitalio
+ from PIL import Image, ImageDraw, ImageFont
+ import adafruit_ssd1306
 
 
-bus = smbus.SMBus(1)
+`bus = smbus.SMBus(1)
 address = 0x50
 regmsbyte = 0x00
-reglsbyte = 0x00
+reglsbyte = 0x00`
 
-values=[]
+`values=[]`
 
-RESET_PIN = digitalio.DigitalInOut(board.D4)
+`RESET_PIN = digitalio.DigitalInOut(board.D4)
 	# Very important... This lets py-gaugette 'know' what pins to use in order to reset the display
 i2c = board.I2C()
 oled = adafruit_ssd1306.SSD1306_I2C(128, 64, i2c, addr=0x3C, reset=RESET_PIN)
@@ -56,7 +56,7 @@ oled.show()
 image = Image.new("1", (oled.width, oled.height))
 draw = ImageDraw.Draw(image)
 	# Load a font in 2 different sizes.
-font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 20)
+font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 20)`
 
 def StoB(val):
 	Val = []
@@ -249,5 +249,4 @@ print("Resultado final")
 print(par)     
 draw.text((0, 0), str("Resultado final"+str(par)), font=font, fill=255)
 oled.image(image)
-oled.show()`
-
+oled.show()
