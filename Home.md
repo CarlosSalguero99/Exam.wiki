@@ -30,8 +30,7 @@ Pin 5    ->      SCL      ->     SCL
 Pin 6    ->      Vee      ->     Vee   
 
 ### Código:
-`
-import smbus
+`import smbus
 import time
 import board
 import digitalio
@@ -250,5 +249,5 @@ print("Resultado final")
 print(par)     
 draw.text((0, 0), str("Resultado final"+str(par)), font=font, fill=255)
 oled.image(image)
-oled.show()
-`
+oled.show()`
+
