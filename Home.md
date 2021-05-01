@@ -1,11 +1,11 @@
 # Examen 2° Parcial
 
 ## Integrantes:
-* Carlos Jesús Salguero Rosales (A01732325)
-* Laura Patricia Carrasco Molina (A01731531)
-* Víctor Darío Alor López (A01731643)
+* _Carlos Jesús Salguero Rosales (A01732325)_
+* _Laura Patricia Carrasco Molina (A01731531)_
+* _``Víctor Darío Alor López (A01731643)_
 
-### Enlace:
+### **Enlace:**
 
 
 ## Descripción:
@@ -20,3 +20,14 @@ Escribir 20 diferentes datos en las 10 primeras localidades de memoria de una 24
 3. Después de mostrar los resultados en la pantalla OLED se permite al usuario escribir en las localidades 21 a 24 con los valores que decida.
 4. Se toma el resultado de la suma de las localidades pares y se suman los valores recién agregados a las localidades 21 a 24. Se imprime el resultado en la pantalla OLED
 5. Finaliza el programa
+
+### Conexiones:
+RaspBerry->Memoria 24LC256->Pantalla Oled
+
+Pin 1    ->      Vcc      ->     Vcc   
+Pin 3    ->      SDA      ->     SDA  
+Pin 5    ->      SCL      ->     SCL   
+Pin 6    ->      Vee      ->     Vee   
+
+### Código:
+`dsd`
