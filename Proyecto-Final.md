@@ -39,6 +39,7 @@ Nuestro sistema funciona de una manera simple. Al iniciar nos mostrara un mensaj
 ### Main
 
 ```
+#librerias para importar
 import serial
 import time
 import board
@@ -52,12 +53,14 @@ import RPi.GPIO as GPIO
 import time
 from screen import *
 
+
 GPIO.setmode(GPIO.BCM)
 GPIO.setwarnings(False)
 GPIO_TRIGGER = 18
 GPIO_ECHO = 24
 value = 25.2
 
+#Declaración de pines de GPIO
 #set GPIO direction (IN / OUT)
 GPIO.setup(GPIO_TRIGGER, GPIO.OUT)
 GPIO.setup(GPIO_ECHO, GPIO.IN)
@@ -72,7 +75,7 @@ class Ui_MainWindow(QtWidgets.QMainWindow,Ui_MainWindow):
 		
 		# Setting some variables for our reset pin etc.
 		RESET_PIN = digitalio.DigitalInOut(board.D4)
-
+#Conexción con la pantalla OLED
 		# Very important... This lets py-gaugette 'know' what pins to use in order to reset the display
 		i2c = board.I2C()
 		oled = adafruit_ssd1306.SSD1306_I2C(128, 64, i2c, addr=0x3C, reset=RESET_PIN)
@@ -129,7 +132,7 @@ class Ui_MainWindow(QtWidgets.QMainWindow,Ui_MainWindow):
 		print(button)
 		wia.Event.publish(name="button", data=button)
 		draw.text((0, 50), str(button), font=font, fill=255)
-		
+		#Protocolo de seguimiento donde nos muestra todas las condiciones para entar
 		if dist < 20:
 			self.Sensor.append("Por favor, tome su temperatura")
 			
@@ -137,6 +140,7 @@ class Ui_MainWindow(QtWidgets.QMainWindow,Ui_MainWindow):
 				self.Sensor.append("Por favor, tome gel antibacterial")	
 				
 				if button == 1:
+#Imprimimos el foco verde que nos da acceso
 					self.label = QtWidgets.QLabel(self.centralwidget)
 					self.label.setGeometry(QtCore.QRect(220, 190, 51, 51))
 					self.label.setText("")
@@ -145,6 +149,7 @@ class Ui_MainWindow(QtWidgets.QMainWindow,Ui_MainWindow):
 					self.label.setObjectName("label")
 					self.Sensor.append("Pase usted")
 				else:
+#Al no cumplirse con las condiciones, nos muestra un foco rojo
 					self.Sensor.append("Falta colocar gel antibacterial")
 					self.label = QtWidgets.QLabel(self.centralwidget)
 					self.label.setGeometry(QtCore.QRect(220, 190, 51, 51))
@@ -188,7 +193,7 @@ if _name_ == "_main_":
 # WARNING! All changes made in this file will be lost!
 
 from PyQt5 import QtCore, QtGui, QtWidgets
-
+#Muestra nuestra interfaz de usuario
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         MainWindow.setObjectName("MainWindow")
@@ -226,7 +231,7 @@ class Ui_MainWindow(object):
 
         self.retranslateUi(MainWindow)
         QtCore.QMetaObject.connectSlotsByName(MainWindow)
-
+#Recolección de datos de la aplicción de WIA
     def retranslateUi(self, MainWindow):
         _translate = QtCore.QCoreApplication.translate
         MainWindow.setWindowTitle(_translate("MainWindow", "MainWindow"))
