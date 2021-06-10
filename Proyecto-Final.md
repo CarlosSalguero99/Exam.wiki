@@ -17,13 +17,12 @@ Para la recopilación de datos se utilizara la aplicación de WIA la cual se act
 ## Diagrama de Conexiones
 https://drive.google.com/file/d/1Xq3szRQ_m6mMBXBKODIwNmF1H87VKEQe/view?usp=sharing
 
-Conexiones Arduino:
+### Conexiones Arduino:
 https://drive.google.com/file/d/1wVCR7esJUi2ocdu7TRQF3_MM_yEOTJJA/view?usp=sharing
 https://drive.google.com/file/d/19_vRoYZeCT36IO0GAbvrKWM8qpOKSKt0/view?usp=sharing
 
 
-Conexiones de Raspberry:
-
+### Conexiones de Raspberry:
 https://drive.google.com/file/d/1hjC962y2dg_uDtG76Hf2pQwjQzEq7v1K/view?usp=sharing
 https://drive.google.com/file/d/1jsGewmk1xtW8lNRI5x94TGeodBstQCMt/view?usp=sharing
 ## Videos
