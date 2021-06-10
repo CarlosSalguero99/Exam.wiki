@@ -38,6 +38,7 @@ Nuestro sistema funciona de una manera simple. Al iniciar nos mostrara un mensaj
 ### Main
 
 ```
+#Librerias para importar
 import serial
 import time
 import board
@@ -49,27 +50,27 @@ import os
 from PyQt5 import QtGui, QtCore
 import time
 from screen import *
-
+#Clase para desplegar la el menu principal
 class Ui_MainWindow(QtWidgets.QMainWindow,Ui_MainWindow):
 	
 	def _init_(self, *args, **kwargs):
 		
 		QtWidgets.QMainWindow._init_(self, *args, **kwargs)
 		self.setupUi(self)
-		
+		#Activar el pin para el protocolo I2C
 		# Setting some variables for our reset pin etc.
 		RESET_PIN = digitalio.DigitalInOut(board.D4)
-
+ 
 		# Very important... This lets py-gaugette 'know' what pins to use in order to reset the display
 		i2c = board.I2C()
 		oled = adafruit_ssd1306.SSD1306_I2C(128, 64, i2c, addr=0x3C, reset=RESET_PIN)
 
 		# Load a font.
 		font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 15)
-		
+		#Acceso para transmitir los datos al WIA
 		wia = Wia()
 		wia.access_token = "d_sk_Cqq9ciLZkq2S8GTgTbgNEHnv"
-		
+		#Activar el puerto serial
 		puerto=serial.Serial('/dev/ttyACM0',baudrate=9600, timeout = 0.05)
 
 		# Clear display.
@@ -86,52 +87,64 @@ class Ui_MainWindow(QtWidgets.QMainWindow,Ui_MainWindow):
 			dist = (float(puerto.readline()))
 			#dist = (float(puerto.readline()))
 			print(dist)
+#Imprime nuestros datos en WIA
 			wia.Event.publish(name="distancia", data=dist)
 			draw.text((0, 0), str(int(dist)), font=font, fill=255)
+#Detecta si la distancia del sensor ultrasonico
 			if dist < 20:
+#toma la temperatura
 				self.Sensor.append("Por favor, tome su temperatura")
 				if puerto.inWaiting() > 0:
 					temp = (float(puerto.readline()))
 					print(temp)
+#imprime los datos en WIA
 					wia.Event.publish(name="temperature", data=temp)
 					draw.text((0, 25), str(temp), font=font, fill=255)
 					self.lcdNumber.display(temp) #imprime en lcd
 					if temp < 38:    
+#determina si tu temperatura es la correcta según el protocolo
 						self.Sensor.append("Por favor, tome gel antibacterial")	
 						if puerto.inWaiting() > 0:
 							button = (float(puerto.readline()))
 							print(button)
+#imprime los datos en WIA 
 							wia.Event.publish(name="button", data=button)
 							draw.text((0, 50), str(int(button)), font=font, fill=255)
 							if button == 1:
 								self.label = QtWidgets.QLabel(self.centralwidget)
 								self.label.setGeometry(QtCore.QRect(220, 190, 51, 51))
 								self.label.setText("")
+#nos da una luz verde que nos permite el acceso
 								self.label.setPixmap(QtGui.QPixmap("/home/pi/Documents/TEC/Arqui/Final/green light.png"))
 								self.label.setScaledContents(True)
 								self.label.setObjectName("label")
 								self.Sensor.append("Pase usted")
 							else:
+#nos niega el acceso ya que debemos presionar el push buttom
 								self.Sensor.append("No ha colocado gel antibacterial")
 								self.label = QtWidgets.QLabel(self.centralwidget)
 								self.label.setGeometry(QtCore.QRect(220, 190, 51, 51))
 								self.label.setText("")
+#nos manda una señal roja que nos niega el acceso
 								self.label.setPixmap(QtGui.QPixmap("/home/pi/Documents/TEC/Arqui/Final/red light.png"))
 								self.label.setScaledContents(True)
 								self.label.setObjectName("label")
-						else:
-							self.Sensor.append("Temperatura alta, no puede pasar")
-							self.label = QtWidgets.QLabel(self.centralwidget)
-							self.label.setGeometry(QtCore.QRect(220, 190, 51, 51))
-							self.label.setText("")
-							self.label.setPixmap(QtGui.QPixmap("/home/pi/Documents/TEC/Arqui/Final/red light.png"))
-							self.label.setScaledContents(True)
-							self.label.setObjectName("label")
-					else:
-						self.Sensor.clear()
-						self.Sensor.append("Acérquese más por favor")
-						self.lcdNumber.display(0)
-		
+				else:
+#Si la temperatura es mayor a la accesible nos manda un mensaje que nos niega el acceso
+					self.Sensor.append("Temperatura alta, no puede pasar")
+					self.label = QtWidgets.QLabel(self.centralwidget)
+					self.label.setGeometry(QtCore.QRect(220, 190, 51, 51))
+					self.label.setText("")
+#nos manda una señal roja que nos niega el acceso
+					self.label.setPixmap(QtGui.QPixmap("/home/pi/Documents/TEC/Arqui/Final/red light.png"))
+					self.label.setScaledContents(True)
+					self.label.setObjectName("label")
+			else:
+#Si estamos muy lejos del sensor, nos pide que nos acerquemos
+				self.Sensor.clear()
+				self.Sensor.append("Acérquese más por favor")
+				self.lcdNumber.display(0)
+		#Muestra de los datos en la pantalla oled
 		# Display image
 		oled.image(image)
 		oled.show()
@@ -158,6 +171,7 @@ from PyQt5 import QtCore, QtGui, QtWidgets
 #Muestra nuestra interfaz de usuario
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
+#Declaracion de todos los bloques que utilizaremos en nuestra interfaz
         MainWindow.setObjectName("MainWindow")
         MainWindow.resize(365, 384)
         self.centralwidget = QtWidgets.QWidget(MainWindow)
@@ -193,11 +207,11 @@ class Ui_MainWindow(object):
 
         self.retranslateUi(MainWindow)
         QtCore.QMetaObject.connectSlotsByName(MainWindow)
-#Recolección de datos de la aplicción de WIA
     def retranslateUi(self, MainWindow):
         _translate = QtCore.QCoreApplication.translate
         MainWindow.setWindowTitle(_translate("MainWindow", "MainWindow"))
         self.Bienvenida.setHtml(_translate("MainWindow", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
+#Estilos de todos los bloques que se mostraran en nuestra interfaz
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:8.25pt; font-weight:400; font-style:normal;\">\n"
@@ -213,7 +227,7 @@ class Ui_MainWindow(object):
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:8.25pt; font-weight:400; font-style:normal;\">\n"
 "<p align=\"center\" style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:12pt; font-weight:600; font-style:italic; color:#0000ff;\">Gel Antibacterial</span></p></body></html>"))
 
-
+#Main de nuestra interfaz
 if _name_ == "_main_":
     import sys
     app = QtWidgets.QApplication(sys.argv)
@@ -225,6 +239,7 @@ if _name_ == "_main_":
 ```
 ### Arduino
 ```
+//Declaración de nuestros puertos a utilizar 
 const int sensorT = A0;
 const int Trigger = 2;
 const int Echo = 3;
@@ -235,11 +250,12 @@ int buttonState = 0;
 
 void setup() {
   // put your setup code here, to run once:
+//Activamos nuestro puerto serial
   Serial.begin(9600);
   pinMode(Trigger, OUTPUT);
   pinMode(Echo, INPUT);
   digitalWrite(Trigger, LOW);
-
+//Declaramos entradas y salidas del programa
   pinMode(led, OUTPUT);
   pinMode(button, INPUT);
 }
@@ -250,7 +266,7 @@ void loop() {
   //Sensor HC-SR04 (Distancia)
   int t;
   int d;
-
+//Detectar la distancia cada cierto tiempo
   digitalWrite(Trigger, HIGH);
   delayMicroseconds(10);
   digitalWrite(Trigger, LOW);
@@ -259,11 +275,13 @@ void loop() {
   d = t/59;
 
   Serial.println(d); //Distancia
+//Condiciones para la distancia
   if (d < 20) {
     //Sendor LM35 (Temperatura)
     int value = analogRead(sensorT);
     float temp = (5.0 * value * 100.0) / 1024.0;
     Serial.println(temp); //Temperatura
+//Condicion para la temperatura
     if (temp < 38) {
         buttonState = digitalRead(button);
 
