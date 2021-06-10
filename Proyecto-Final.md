@@ -38,7 +38,9 @@ Nuestro sistema funciona de una manera simple. Al iniciar nos mostrara un mensaj
 ## Código
 ### Main
 
-```import serial
+```
+#Librerias importadas para usar
+import serial
 import time
 import board
 import digitalio
@@ -64,12 +66,13 @@ class Ui_MainWindow(QtWidgets.QMainWindow,Ui_MainWindow):
 
 	# Load a font.
 	font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 15)
-
+#Declaración del puerto serial
 	puerto=serial.Serial('/dev/ttyACM0',baudrate=9600, timeout = 0.05)
-	
+	#declaración para poder utilizar la aplicaccipon de WIA
 	wia = Wia()
 	wia.access_token = "d_sk_Cqq9ciLZkq2S8GTgTbgNEHnv"
-	
+	#Inicio de la recoleccion de datos
+
 	while True:
 		# Clear display.
 		oled.fill(0)
