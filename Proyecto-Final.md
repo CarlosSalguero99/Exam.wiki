@@ -33,7 +33,6 @@ Nuestro sistema funciona de una manera simple. Al iniciar nos mostrara un mensaj
 ### Main
 
 ```
-#librerias para importar
 import serial
 import time
 import board
@@ -43,22 +42,8 @@ import adafruit_ssd1306
 from wia import Wia
 import os
 from PyQt5 import QtGui, QtCore
-import RPi.GPIO as GPIO
 import time
 from screen import *
-
-
-GPIO.setmode(GPIO.BCM)
-GPIO.setwarnings(False)
-GPIO_TRIGGER = 18
-GPIO_ECHO = 24
-value = 25.2
-
-#Declaración de pines de GPIO
-#set GPIO direction (IN / OUT)
-GPIO.setup(GPIO_TRIGGER, GPIO.OUT)
-GPIO.setup(GPIO_ECHO, GPIO.IN)
-GPIO.setup(14, GPIO.IN)
 
 class Ui_MainWindow(QtWidgets.QMainWindow,Ui_MainWindow):
 	
@@ -69,7 +54,7 @@ class Ui_MainWindow(QtWidgets.QMainWindow,Ui_MainWindow):
 		
 		# Setting some variables for our reset pin etc.
 		RESET_PIN = digitalio.DigitalInOut(board.D4)
-#Conexción con la pantalla OLED
+
 		# Very important... This lets py-gaugette 'know' what pins to use in order to reset the display
 		i2c = board.I2C()
 		oled = adafruit_ssd1306.SSD1306_I2C(128, 64, i2c, addr=0x3C, reset=RESET_PIN)
@@ -79,6 +64,8 @@ class Ui_MainWindow(QtWidgets.QMainWindow,Ui_MainWindow):
 		
 		wia = Wia()
 		wia.access_token = "d_sk_Cqq9ciLZkq2S8GTgTbgNEHnv"
+		
+		puerto=serial.Serial('/dev/ttyACM0',baudrate=9600, timeout = 0.05)
 
 		# Clear display.
 		oled.fill(0)
@@ -87,82 +74,58 @@ class Ui_MainWindow(QtWidgets.QMainWindow,Ui_MainWindow):
 		# Create blank image for drawing.
 		image = Image.new("1", (oled.width, oled.height))
 		draw = ImageDraw.Draw(image)
-
-		# set Trigger to HIGH
-		GPIO.output(GPIO_TRIGGER, True)
-
-		# set Trigger after 0.01ms to LOW
-		time.sleep(0.00001)
-		GPIO.output(GPIO_TRIGGER, False)
-
-		StartTime = time.time()
-		StopTime = time.time()
-
-		# save StartTime
-		while GPIO.input(GPIO_ECHO) == 0:
-			StartTime = time.time()
-
-		# save time of arrival
-		while GPIO.input(GPIO_ECHO) == 1:
-			StopTime = time.time()
-
-		# time difference between start and arrival
-		TimeElapsed = StopTime - StartTime
-		# multiply with the sonic speed (34300 cm/s)
-		# and divide by 2, because there and back
-		dist = (TimeElapsed * 34300) / 2
-		print(dist)
-		wia.Event.publish(name="distancia", data=dist)
-		draw.text((0, 0), str(int(dist)), font=font, fill=255)
-
-		temp = value
-		print(temp)
-		wia.Event.publish(name="temperature", data=temp)
-		draw.text((0, 25), str(temp), font=font, fill=255)
-			
-		self.lcdNumber.display(temp) #imprime en lcd
 		
-		button = GPIO.input(14)
-		print(button)
-		wia.Event.publish(name="button", data=button)
-		draw.text((0, 50), str(button), font=font, fill=255)
-		#Protocolo de seguimiento donde nos muestra todas las condiciones para entar
-		if dist < 20:
-			self.Sensor.append("Por favor, tome su temperatura")
-			
-			if temp < 38:    
-				self.Sensor.append("Por favor, tome gel antibacterial")	
-				
-				if button == 1:
-#Imprimimos el foco verde que nos da acceso
-					self.label = QtWidgets.QLabel(self.centralwidget)
-					self.label.setGeometry(QtCore.QRect(220, 190, 51, 51))
-					self.label.setText("")
-					self.label.setPixmap(QtGui.QPixmap("/home/pi/Documents/TEC/Arqui/Final/green light.png"))
-					self.label.setScaledContents(True)
-					self.label.setObjectName("label")
-					self.Sensor.append("Pase usted")
-				else:
-#Al no cumplirse con las condiciones, nos muestra un foco rojo
-					self.Sensor.append("Falta colocar gel antibacterial")
-					self.label = QtWidgets.QLabel(self.centralwidget)
-					self.label.setGeometry(QtCore.QRect(220, 190, 51, 51))
-					self.label.setText("")
-					self.label.setPixmap(QtGui.QPixmap("/home/pi/Documents/TEC/Arqui/Final/red light.png"))
-					self.label.setScaledContents(True)
-					self.label.setObjectName("label")
-			else:
-				self.Sensor.append("Temperatura alta, no puede pasar")
-				self.label = QtWidgets.QLabel(self.centralwidget)
-				self.label.setGeometry(QtCore.QRect(220, 190, 51, 51))
-				self.label.setText("")
-				self.label.setPixmap(QtGui.QPixmap("/home/pi/Documents/TEC/Arqui/Final/red light.png"))
-				self.label.setScaledContents(True)
-				self.label.setObjectName("label")
-		else:
-			self.Sensor.clear()
-			self.Sensor.append("Acérquese más por favor")
-			self.lcdNumber.display(0)
+		time.sleep(3)
+		if puerto.inWaiting() > 0:
+			print("OK")
+			dist = (float(puerto.readline()))
+			#dist = (float(puerto.readline()))
+			print(dist)
+			wia.Event.publish(name="distancia", data=dist)
+			draw.text((0, 0), str(int(dist)), font=font, fill=255)
+			if dist < 20:
+				self.Sensor.append("Por favor, tome su temperatura")
+				if puerto.inWaiting() > 0:
+					temp = (float(puerto.readline()))
+					print(temp)
+					wia.Event.publish(name="temperature", data=temp)
+					draw.text((0, 25), str(temp), font=font, fill=255)
+					self.lcdNumber.display(temp) #imprime en lcd
+					if temp < 38:    
+						self.Sensor.append("Por favor, tome gel antibacterial")	
+						if puerto.inWaiting() > 0:
+							button = (float(puerto.readline()))
+							print(button)
+							wia.Event.publish(name="button", data=button)
+							draw.text((0, 50), str(int(button)), font=font, fill=255)
+							if button == 1:
+								self.label = QtWidgets.QLabel(self.centralwidget)
+								self.label.setGeometry(QtCore.QRect(220, 190, 51, 51))
+								self.label.setText("")
+								self.label.setPixmap(QtGui.QPixmap("/home/pi/Documents/TEC/Arqui/Final/green light.png"))
+								self.label.setScaledContents(True)
+								self.label.setObjectName("label")
+								self.Sensor.append("Pase usted")
+							else:
+								self.Sensor.append("No ha colocado gel antibacterial")
+								self.label = QtWidgets.QLabel(self.centralwidget)
+								self.label.setGeometry(QtCore.QRect(220, 190, 51, 51))
+								self.label.setText("")
+								self.label.setPixmap(QtGui.QPixmap("/home/pi/Documents/TEC/Arqui/Final/red light.png"))
+								self.label.setScaledContents(True)
+								self.label.setObjectName("label")
+						else:
+							self.Sensor.append("Temperatura alta, no puede pasar")
+							self.label = QtWidgets.QLabel(self.centralwidget)
+							self.label.setGeometry(QtCore.QRect(220, 190, 51, 51))
+							self.label.setText("")
+							self.label.setPixmap(QtGui.QPixmap("/home/pi/Documents/TEC/Arqui/Final/red light.png"))
+							self.label.setScaledContents(True)
+							self.label.setObjectName("label")
+					else:
+						self.Sensor.clear()
+						self.Sensor.append("Acérquese más por favor")
+						self.lcdNumber.display(0)
 		
 		# Display image
 		oled.image(image)
@@ -254,4 +217,59 @@ if _name_ == "_main_":
     ui.setupUi(MainWindow)
     MainWindow.show()
     sys.exit(app.exec_())
+```
+### Arduino
+```
+const int sensorT = A0;
+const int Trigger = 2;
+const int Echo = 3;
+const int button = 4;
+const int led = 13;
+
+int buttonState = 0;
+
+void setup() {
+  // put your setup code here, to run once:
+  Serial.begin(9600);
+  pinMode(Trigger, OUTPUT);
+  pinMode(Echo, INPUT);
+  digitalWrite(Trigger, LOW);
+
+  pinMode(led, OUTPUT);
+  pinMode(button, INPUT);
+}
+
+void loop() {
+  // put your main code here, to run repeatedly:
+
+  //Sensor HC-SR04 (Distancia)
+  int t;
+  int d;
+
+  digitalWrite(Trigger, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(Trigger, LOW);
+
+  t = pulseIn(Echo, HIGH);
+  d = t/59;
+
+  Serial.println(d); //Distancia
+  if (d < 20) {
+    //Sendor LM35 (Temperatura)
+    int value = analogRead(sensorT);
+    float temp = (5.0 * value * 100.0) / 1024.0;
+    Serial.println(temp); //Temperatura
+    if (temp < 38) {
+        buttonState = digitalRead(button);
+
+        if (buttonState == HIGH) {
+          digitalWrite(led, HIGH);
+        } else {
+          digitalWrite(led, LOW);
+        }
+      Serial.println(buttonState);
+    }
+  }
+  delay(2000);
+}
 ```
