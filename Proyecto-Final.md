@@ -18,7 +18,7 @@ Para la recopilación de datos se utilizara la aplicación de WIA la cual se act
 https://drive.google.com/file/d/1Xq3szRQ_m6mMBXBKODIwNmF1H87VKEQe/view?usp=sharing
 
 Conexiones Arduino:
-
+https://drive.google.com/file/d/1wVCR7esJUi2ocdu7TRQF3_MM_yEOTJJA/view?usp=sharing
 https://drive.google.com/file/d/19_vRoYZeCT36IO0GAbvrKWM8qpOKSKt0/view?usp=sharing
 
 
