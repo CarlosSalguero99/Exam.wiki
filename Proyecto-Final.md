@@ -17,8 +17,13 @@ Para este proyecto el sistema implementado cuenta con tres sensores los cuales s
 Para la recopilación de datos se utilizara la aplicación de WIA la cual se actualizará cada 10 segundos y en esta nos mostrada los datos obtenidos como lo son la temperatura de las personas, la proximidad del sensor al tomar la temperatura y si es que presiono el botón para poder tomar gel y acceder al local. 
 
 ## Diagrama de Conexiones
-https://drive.google.com/file/d/1wVCR7esJUi2ocdu7TRQF3_MM_yEOTJJA/view?usp=sharing
-https://drive.google.com/file/d/1L1uuHlbAVSyhDiJMMV7idCOTbigeqF4Z/view?usp=sharing
+https://drive.google.com/file/d/1Xq3szRQ_m6mMBXBKODIwNmF1H87VKEQe/view?usp=sharing
+### Ardduino
+https://drive.google.com/file/d/19_vRoYZeCT36IO0GAbvrKWM8qpOKSKt0/view?usp=sharing
+
+### Raspbery
+https://drive.google.com/file/d/1jsGewmk1xtW8lNRI5x94TGeodBstQCMt/view?usp=sharing
+https://drive.google.com/file/d/1hjC962y2dg_uDtG76Hf2pQwjQzEq7v1K/view?usp=sharing
 
 ## Videos
 https://youtu.be/FBV8T7Mcpv8
