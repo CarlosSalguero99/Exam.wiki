@@ -34,4 +34,85 @@ https://youtu.be/D2TLoMchnRk
 Nuestro sistema funciona de una manera simple. Al iniciar nos mostrara un mensaje de bienvenida el cual será mostrado en la interfaz de usuario. Posteriormente nos tendremos que acercar al sensor para que tome nuestra temperatura, en caso de estar lejos del sensor, la interfaz nos indicara que nos acerquemos. Una vez cerca del sensor de temperatura, nos la tomara y nos la mostrara en la misma interfaz. Para finalizar nos pedirá oprimir el botón que nos dispensará el gel antibacterial, una vez cumpliendo todos los requisitos, nos mostrará una luz verde que nos dará acceso al local. En caso de no cumplir, ya sea con la temperatura o al oprimir el botón, se encenderá una luz roja que nos negara el acceso.
 
 ## Código
-`
+### Main
+
+```import serial
+import time
+import board
+import digitalio
+from PIL import Image, ImageDraw, ImageFont
+import adafruit_ssd1306
+from wia import Wia
+import os
+from PyQt5 import QtGui, QtCore
+
+from screen import *
+class Ui_MainWindow(QtWidgets.QMainWindow,Ui_MainWindow):
+    
+    def _init_(self, *args, **kwargs):
+        QtWidgets.QMainWindow._init_(self, *args, **kwargs)
+        self.setupUi(self)
+	# Setting some variables for our reset pin etc.
+
+    RESET_PIN = digitalio.DigitalInOut(board.D4)
+
+	# Very important... This lets py-gaugette 'know' what pins to use in order to reset the display
+	i2c = board.I2C()
+	oled = adafruit_ssd1306.SSD1306_I2C(128, 64, i2c, addr=0x3C, reset=RESET_PIN)
+
+	# Load a font.
+	font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 15)
+
+	puerto=serial.Serial('/dev/ttyACM0',baudrate=9600, timeout = 0.05)
+	
+	wia = Wia()
+	wia.access_token = "d_sk_Cqq9ciLZkq2S8GTgTbgNEHnv"
+	
+	while True:
+		# Clear display.
+		oled.fill(0)
+		oled.show()
+
+		# Create blank image for drawing.
+		image = Image.new("1", (oled.width, oled.height))
+		draw = ImageDraw.Draw(image)
+
+		if puerto.inWaiting() > 0:
+			dist = (float(puerto.readline()))
+            print(dist)
+			wia.Event.publish(name="distancia", data=dist)
+			draw.text((0, 0), str(int(dist)), font=font, fill=255)
+			
+            if dist < 20:
+            self.Sensor.append("Por favor, tome su temperatura")
+            
+			
+			if puerto.inWaiting() > 0:
+				temp = (float(puerto.readline()))
+				print(temp)
+				wia.Event.publish(name="temperature", data=temp)
+				draw.text((0, 25), str(temp), font=font, fill=255)
+				
+				self.lcdNumber.display(temp) #imprime en lcd
+				
+				if temp < 38:    
+                self.Sensor.clear()
+                self.Sensor.append("Por favor, tome gel antibacterial")
+				
+				if puerto.inWaiting() > 0:
+					button = (float(puerto.readline()))
+					print(button)
+					wia.Event.publish(name="button", data=button)
+					draw.text((0, 50), str(int(button)), font=font, fill=255)
+					
+					if button == 1:
+                    self.Sensor.clear()
+                    self.label.setPixmap(QtGui.QPixmap("/home/pi/Desktop/Final/green light.png"))
+                    self.Sensor.append("Pase usted")
+                    
+					
+		# Display image
+		oled.image(image)
+		oled.show()
+		time.sleep(1)
+```
